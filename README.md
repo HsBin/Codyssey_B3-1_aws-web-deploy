@@ -43,7 +43,7 @@ AWS 서울 리전(`ap-northeast-2`)에 VPC와 퍼블릭 서브넷을 구성하�
 - **검증 당시 URL** `http://3.35.238.138/health`
 - **실행 위치** SSH 세션 밖의 실습 PC에서 Windows PowerShell 사용
 - **실제 결과** `HTTP/1.1 200 OK`, 본문 `OK`
-- **제출 증빙** [외부 접속 결과 스크린샷](docs/external-health.png)
+- **제출 증빙** [외부 접속 결과 스크린샷](docs/health.png)
 
 ```powershell
 curl.exe --noproxy "*" -i --connect-timeout 5 http://3.35.238.138/health
@@ -62,6 +62,6 @@ Windows에서 SSH 개인키 파일의 접근 권한이 너무 넓어 OpenSSH가 
 ## 제출 산출물
 
 - [아키텍처 다이어그램 · PNG](docs/architecture.png)
-- [외부 접속 증빙 · GET /health, HTTP 200 OK](docs/external-health.png)
+- [외부 접속 증빙 · GET /health, HTTP 200 OK](docs/health.png)
 - [트러블슈팅 보고서 · SSH 개인키 권한 오류](docs/troubleshooting.md)
 - [리소스 정리 체크리스트](docs/cleanup-checklist.md)
