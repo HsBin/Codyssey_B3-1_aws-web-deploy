@@ -39,15 +39,45 @@ ssh -o ConnectTimeout=10 -i "$key" ec2-user@3.35.238.138
 
 ## 5. 결과
 
-같은 IP와 개인키로 다시 접속하자 Amazon Linux 2023 배너와 `[ec2-user@ip-10-0-1-187 ~]$` 프롬프트가 표시됐다. SSH 접속에 성공한 뒤 다음 결과를 확인했다.
+Windows에서 개인키 파일 권한을 수정한 뒤, 동일한 키와 퍼블릭 IPv4로 SSH 접속을 재시도했다. Amazon Linux 2023 배너가 표시되고 프롬프트가 `[ec2-user@ip-10-0-1-187 ~]$`로 바뀌어 EC2에 로그인했음을 확인했다.
 
-| 검증 항목 | 실제 결과 |
-| --- | --- |
-| `sudo cloud-init status --wait` | `status: done` |
-| `systemctl is-active nginx` | `active` |
-| `GET http://localhost/health` | `200 OK`, 본문 `OK` |
-| `GET http://localhost/` | HTTP 200 |
-| EC2에서 `https://example.com/` 요청 | HTTP 200 |
+### SSH 재접속 성공
+
+```text
+PS C:\WINDOWS\System32> ssh -o ConnectTimeout=10 -i "$key" ec2-user@3.35.238.138
+```
+
+배너에 `Amazon Linux 2023`이 표시됐으며, 로그인 후 프롬프트는 다음과 같았다.
+
+```text
+[ec2-user@ip-10-0-1-187 ~]$
+```
+
+### SSH 세션에서 Nginx와 네트워크 확인
+
+아래는 접속한 EC2에서 실행한 명령과 응답이다. `/health`의 HTTP 헤더는 상태 코드와 서버 정보만 발췌했다.
+
+```text
+[ec2-user@ip-10-0-1-187 ~]$ sudo cloud-init status --wait
+status: done
+
+[ec2-user@ip-10-0-1-187 ~]$ systemctl is-active nginx
+active
+
+[ec2-user@ip-10-0-1-187 ~]$ curl -i http://localhost/health
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+
+OK
+
+[ec2-user@ip-10-0-1-187 ~]$ curl -sS -o /dev/null -w '%{http_code}\n' http://localhost/
+200
+
+[ec2-user@ip-10-0-1-187 ~]$ curl -sS -o /dev/null -w '%{http_code}\n' https://example.com/
+200
+```
+
+파일 권한 수정 후 SSH 접속에 성공했고, 같은 세션에서 Nginx가 실행 중이며 로컬 HTTP 요청과 인터넷 아웃바운드 요청에 모두 정상 응답이 돌아오는 것을 확인했다. 외부 PC에서 별도로 검증한 퍼블릭 `/health` 응답은 [외부 접속 스크린샷](health.png)에 남겼다.
 
 ## 6. 재발 방지
 
